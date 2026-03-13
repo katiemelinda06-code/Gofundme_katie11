@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Katie Melinda Fundraiser</title>
+
+<!-- Google Fonts -->
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+<style>
+body {
+    margin: 0;
+    font-family: 'Roboto', sans-serif;
+    background: #f7f8fa;
+    color: #333;
+}
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 15px 30px;
+    background: #ff5a5f;
+    color: white;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+}
+header h1 {
+    font-size: 24px;
+    font-weight: 700;
+}
+header button {
+    background: white;
+    color: #ff5a5f;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 15px;
+    font-weight: bold;
+    cursor: pointer;
+}
+.hero {
+    background: url('https://images.unsplash.com/photo-1579546929518-9e396f3cc809?auto=format&fit=crop&w=1400&q=80') no-repeat center center/cover;
+    color: white;
+    text-align: center;
+    padding: 100px 20px;
+}
+.hero h2 {
+    font-size: 36px;
+    margin-bottom: 10px;
+    text-shadow: 0 2px 10px rgba(0,0,0,0.5);
+}
+.hero p {
+    font-size: 18px;
+    text-shadow: 0 1px 5px rgba(0,0,0,0.5);
+}
+#campaigns {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 20px;
+    padding: 40px 20px;
+    max-width: 1200px;
+    margin: 0 auto;
+}
+.card {
+    background: white;
+    border-radius: 12px;
+    box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    transition: transform 0.2s;
+}
+.card:hover {
+    transform: translateY(-5px);
+}
+.card img {
+    width: 100%;
+    height: 180px;
+    object-fit: cover;
+}
+.card-content {
+    padding: 20px;
+    flex-grow: 1;
+}
+.card-content h3 {
+    margin-top: 0;
+    font-size: 22px;
+}
+.card-content p {
+    font-size: 14px;
+    color: #555;
+}
+.progress {
+    height: 12px;
+    background: #e0e0e0;
+    border-radius: 20px;
+    margin: 10px 0;
+    overflow: hidden;
+}
+.progress-bar {
+    height: 100%;
+    background: #ff5a5f;
+    width: 0%;
+    transition: width 0.5s ease;
+}
+.card button {
+    background: #ff5a5f;
+    color: white;
+    border: none;
+    border-radius: 5px;
+    padding: 10px 0;
+    cursor: pointer;
+    font-weight: bold;
+    width: 100%;
+    margin-top: auto;
+}
+.form {
+    display: none;
+    max-width: 600px;
+    background: white;
+    margin: 20px auto;
+    padding: 20px;
+    border-radius: 12px;
+}
+input, textarea {
+    width: 100%;
+    padding: 10px;
+    margin: 8px 0;
+    border-radius: 6px;
+    border: 1px solid #ccc;
+    font-size: 14px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Katie Melinda Fundraiser</h1>
+    <button onclick="showForm()">Start Campaign</button>
+</header>
+
+<section class="hero">
+    <h2>Help Katie Melinda</h2>
+    <p>Support causes that matter. Every donation counts!</p>
+</section>
+
+<div id="campaigns"></div>
+
+<div class="form" id="campaignForm">
+    <h3>Create Campaign</h3>
+    <input id="title" placeholder="Campaign Title">
+    <input id="goal" placeholder="Goal Amount in $">
+    <textarea id="description" placeholder="Description"></textarea>
+    <input id="image" type="file" accept="image/*">
+    <button onclick="createCampaign()">Create Campaign</button>
+</div>
+
+<script>
+// Demo campaigns
+let campaigns = [
+    {id:1, title:"Safe Katie", description:"Medical support for Katie", goal:5000, raised:2500, image:"https://images.unsplash.com/photo-1606813905691-d8c946b2f69b?auto=format&fit=crop&w=800&q=80"},
+    {id:2, title:"Support Katie Education", description:"Help fund Katie's schooling", goal:3000, raised:1200, image:"https://images.unsplash.com/photo-1555041469-a586c61ea9bc?auto=format&fit=crop&w=800&q=80"}
+];
+
+function showForm() {
+    document.getElementById("campaignForm").style.display = "block";
+}
+
+function createCampaign() {
+    let title = document.getElementById("title").value;
+    let goal = Number(document.getElementById("goal").value);
+    let description = document.getElementById("description").value;
+    let imageInput = document.getElementById("image");
+
+    if(!title || !goal || !description) return alert("Please fill all fields");
+
+    let imageURL = imageInput.files[0] ? URL.createObjectURL(imageInput.files[0]) : "https://via.placeholder.com/400x180";
+
+    let newCampaign = {id: Date.now(), title, goal, description, raised:0, image:imageURL};
+    campaigns.push(newCampaign);
+    renderCampaigns();
+    document.getElementById("campaignForm").style.display = "none";
+}
+
+function donate(campaignId) {
+    let amount = Number(prompt("Enter donation amount in $"));
+    if(!amount) return alert("Enter a valid amount");
+    let campaign = campaigns.find(c=>c.id===campaignId);
+    campaign.raised += amount;
+    renderCampaigns();
+}
+
+function renderCampaigns() {
+    const container = document.getElementById("campaigns");
+    container.innerHTML = "";
+    campaigns.forEach(c=>{
+        let percent = Math.min((c.raised/c.goal)*100, 100);
+        container.innerHTML += `
+        <div class="card">
+            <img src="${c.image}" alt="${c.title}">
+            <div class="card-content">
+                <h3>${c.title}</h3>
+                <p>${c.description}</p>
+                <p><b>$${c.raised}</b> raised of $${c.goal}</p>
+                <div class="progress">
+                    <div class="progress-bar" style="width:${percent}%"></div>
+                </div>
+                <button onclick="donate(${c.id})">Donate</button>
+            </div>
+        </div>
+        `;
+    });
+}
+
+// Initial render
+renderCampaigns();
+</script>
+
+</body>
+</html>
